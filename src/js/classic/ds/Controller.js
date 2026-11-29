@@ -530,7 +530,12 @@ Ext.define('Tualo.DS.panel.Controller', {
         }
         this.updatePager();
         this.preserveSelection();
-        // this.setViewType('list');
+        // bei leerer referencedList zur Listenansicht wechseln, damit keine
+        // veralteten Formularinhalte aus vorangegangenen Arbeiten sichtbar bleiben
+        if ((this.getView().referencedList === true) && (store.getCount() === 0)) {
+            this.getViewModel().set('record', null);
+            this.setViewType('list');
+        }
     },
 
     preserveSelection: function () {
