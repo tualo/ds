@@ -8,6 +8,7 @@ alter table ds add column if not exists form_to_panel tinyint default 0;
 alter table ds add column if not exists form_on_double_click_firsttab tinyint default 1;
 
 alter table ds add column if not exists cachable tinyint default 0;
+alter table ds_dropdownfields add column if not exists additional_config json default '{}';
 
 
 update ds_column set column_name = lower(column_name) ;

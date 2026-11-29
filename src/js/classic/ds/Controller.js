@@ -678,6 +678,45 @@ Ext.define('Tualo.DS.panel.Controller', {
     },
 
 
+    handleExceptions: function (exceptions) {
+        console.error('handleExceptions', exceptions);
+        for (let i = 0; i < exceptions.length; i++) {
+            let status = exceptions[i].error.response.status,
+                statusText = exceptions[i].error.response.statusText;
+            if (statusText == "") {
+                switch (status) {
+                    case 400:
+                        console.error('Bad Request');
+                        statusText = 'Bad Request';
+                        break;
+                    case 401:
+                        console.error('Unauthorized');
+                        statusText = 'Unauthorized';
+                        break;
+                    case 403:
+                        console.error('Forbidden');
+                        statusText = 'Forbidden';
+                        break;
+                    case 404:
+                        console.error('Not Found');
+                        statusText = 'Not Found';
+                        break;
+                    case 500:
+                        console.error('Internal Server Error');
+                        statusText = 'Internal Server Error';
+                        break;
+                    default:
+                        console.error('Unhandled status', exceptions[i].error.response.status);
+                }
+            }
+            Ext.toast({
+                html: statusText,
+                title: 'Fehler',
+                align: 't',
+                iconCls: 'fa fa-warning'
+            });
+        }
+    },
 
 
     save: function (cb) {
@@ -739,6 +778,20 @@ Ext.define('Tualo.DS.panel.Controller', {
                     if (Ext.getApplication().getDebug() === true) console.error('save failure', arguments);
                     console.error('save failure', arguments);
 
+                    if (batch.exception) {
+                        me.handleExceptions(batch.exceptions);
+                    } else {
+                        let statusText = 'Unknown Error';
+                        if (batch.operations && batch.operations[0] && batch.operations[0]._response) {
+                            statusText = batch.operations[0]._response.statusText || statusText;
+                        }
+                        Ext.toast({
+                            html: statusText,
+                            title: 'Fehler',
+                            width: 200,
+                            align: 't'
+                        });
+                    }
                     try {
                         let response = batch.operations[0]._response;
                         if (response.responseJson) {
@@ -754,6 +807,7 @@ Ext.define('Tualo.DS.panel.Controller', {
                     } catch (e) {
                         console.error('Error processing failure response', e);
                     } finally {
+                        /*
                         let msg = response.responseJson.msg;
                         if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
                         Ext.toast({
@@ -762,6 +816,7 @@ Ext.define('Tualo.DS.panel.Controller', {
                             width: 200,
                             align: 't'
                         });
+                        */
                     }
                     model.set('saving', false);
                 },

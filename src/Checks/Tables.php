@@ -52,7 +52,7 @@ class Tables  extends PostCheck
                     'hidden' => 'int(4)',
                     'active' => 'int(4)',
                     'allowempty' => 'int(4)',
-                    '__virtual' => 'int(1)'
+                    '__virtual' => 'int(2)'
                 ]
             ],
         ];
