@@ -115,6 +115,17 @@ namespace {
     check($event['result'] === ['success' => true, 'data' => [['example__id' => 1]], 'total' => 1], 'Direct field selection or result format changed');
     check(str_contains(end($db->statements), 'LIMIT 2, 3'), 'Direct pagination was lost');
 
+    $db = new Database();
+    $call = ['action' => 'TualoDS', 'method' => 'read', 'tid' => 2, 'data' => ['example', [
+        'sort' => '[{"property":"id","direction":"ASC"}]',
+        'debug_query' => 1,
+        'start' => 0,
+        'limit' => 1000,
+    ]]];
+    $event = $dispatch->invoke(null, $db, $call);
+    check(isset($event['result']['debug_query']), 'Direct did not return debug_query');
+    check(str_contains($event['result']['debug_query'], 'ORDER  BY `id` asc'), 'Direct lost the sort or debug query');
+
     $db->allowRead = false;
     ErrorLogger::$errors = [];
     $event = $dispatch->invoke(null, $db, $call);

@@ -254,7 +254,13 @@ class Direct extends DSBase
                 $read['data']
             );
         }
-        return ['success' => true, 'data' => $read['data'], 'total' => count($read['data'])];
+        $result = ['success' => true, 'data' => $read['data'], 'total' => count($read['data'])];
+        foreach (['debug_query', 'debug_sql', 'debug_count_sql'] as $key) {
+            if (array_key_exists($key, $read)) {
+                $result[$key] = $read[$key];
+            }
+        }
+        return $result;
     }
 
     private static function readSingle($db, string $tablename, $id, bool &$readLogged): array

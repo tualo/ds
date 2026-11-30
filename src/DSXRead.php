@@ -23,6 +23,9 @@ class DSXRead
         }
         $reader = new RestApiGet($db);
         $readLogged = class_exists(\Tualo\Office\DSX\ErrorLogger::class);
-        return $reader->execute($request);
+        $result = $reader->execute($request);
+
+
+        return $result;
     }
 }
