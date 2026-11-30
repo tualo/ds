@@ -7,6 +7,34 @@ Ext.define("Tualo.DataSets.proxy.Proxy", {
         'Ext.data.writer.Json'
     ],
 
+    read: function (operation) {
+        const store = operation.getInternalScope();
+        if (store && store.isStore && !operation.getAddRecords()) {
+            if (!this.latestStoreReads) this.latestStoreReads = new WeakMap();
+            this.latestStoreReads.set(store, operation);
+        }
+        return this.callParent(arguments);
+    },
+
+    processResponse: function (success, operation, request, response) {
+        if (this.destroying || this.destroyed) return;
+
+        const store = operation.isReadOperation && operation.getInternalScope();
+        if (this.latestStoreReads && store && store.isStore && !operation.getAddRecords()) {
+            if (this.latestStoreReads.get(store) !== operation) {
+                // Complete the superseded operation without firing load or caller callbacks.
+                operation.setInternalCallback(null);
+                operation.setCallback(null);
+                operation.setCompleted();
+                if (!operation.$destroyOwner) operation.destroy();
+                this.afterRequest(request, success);
+                return;
+            }
+            this.latestStoreReads.delete(store);
+        }
+        return this.callParent(arguments);
+    },
+
     isCached: function (tablename) {
         if (
             (typeof Tualo == 'object') &&
