@@ -39,6 +39,18 @@ Ext.define('Tualo.DataSets.grid.Grid', {
 
         var me = this;
         me.callParent(arguments);
+
+        if (me.tablename === 'blg_pos_partialcalculation') {
+            me.on('afterrender', function () {
+                const store = me.getStore();
+
+                if (store && (store.getGrouper() || store.getGroupers(false))) {
+                    store.clearGrouping();
+                    store.load();
+                }
+            }, me, { single: true });
+        }
+
         me.getView().getRowClass = function (record, rowIndex, rowParams, store) {
             // console.log('getRowClass', record, rowIndex, rowParams, store);
             if ((rowIndex % 2 == 0) && (typeof record.get("_rowclass_even") == "string")) {
@@ -57,6 +69,9 @@ Ext.define('Tualo.DataSets.grid.Grid', {
         this.on('cellcontextmenu', (me, td, cellIndex, record, tr, rowIndex, e, eOpts) => {
             this.onContextmenu.apply(this, [me, record, me, rowIndex, e, eOpts]);
         }, this);
+
+
+
     }
 });
 
