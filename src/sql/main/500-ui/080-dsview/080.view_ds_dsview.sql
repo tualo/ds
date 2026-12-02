@@ -51,8 +51,9 @@ select
             )
         ,
         "itemId", "form",
-         "listeners", JSON_OBJECT(
-            "expand", 'onFormExpand'
+        "listeners", JSON_OBJECT(
+            "expand", 'onFormExpand',
+            "register", 'onFormRegister'
         )
     ),
     2000000 position

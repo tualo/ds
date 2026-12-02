@@ -20,13 +20,18 @@ Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
         }
     },
     reject: function () {
-        var model = this.getViewModel(),
-            store = this.getStore(),
+        var me = this,
+            view = me.getView(),
+            model = me.getViewModel(),
+            store = me.getStore(),
             record = store.getAt(model.get('lastSelectRecordRecordNumber'));
 
         if (model.get('isNew')) {
             this.refresh();
         } else {
+            if (view.fireEvent('beforereject', record, store) === false) {
+                return;
+            }
             store.rejectChanges();
         }
     },
@@ -73,6 +78,7 @@ Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
         var record = Ext.create('Tualo.DataSets.model.' + tablenamecase, values);
         if (this.showSpecialAppend()) { return; }
         this.appendRecord(record);
+        // view.fireEvent('recordappend', record);
         return record;
     },
 
@@ -157,6 +163,11 @@ Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
         console.log('delete', selectionCount, selection);
 
         if (selectionCount > 0) {
+
+            if (view.fireEvent('beforedelete', selection, store) === false) {
+                return;
+            }
+
             Ext.MessageBox.confirm('Löschen?', questionText, async function (btn) {
                 if (btn == 'yes') {
                     this.setViewType('list');

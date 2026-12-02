@@ -385,30 +385,38 @@ Ext.define('Tualo.DS.panel.Controller', {
     },
 
     onListSelect: function (selModel, recordX, eOpts) {
+        // wird nur aufgerufen, wenn eine Auswahl im List-Component getroffen wird
+        // bei leeren Listen, kann dies nicht genuztt werden.
         let me = this,
+            view = me.getView(),
             model = me.getViewModel(),
             form = this.getView().getComponent('form'),
             list = this.getView().getComponent('list'),
             store = list.getStore(),
             record = selModel.getSelection()[0];
-        console.log('onListSelect', record, selModel, selModel.getSelection());
+
+        console.log('onListSelect', store.tablename, record, selModel, selModel.getSelection());
+        /*
         if (record) {
-            model.set('selectRecordRecordNumber', store.indexOf(record) + 1);
-            model.set('record', record);
-            if (!Ext.isEmpty(form)) {
-                form.loadRecord(record);
-            }
-            //this.getView().getComponent('list').getSelectionModel().select(record);
+            //model.set('selectRecordRecordNumber', store.indexOf(record) + 1);
+            //model.set('record', record);
+            //if (!Ext.isEmpty(form)) {
+            //    form.loadRecord(record);
+            //}
+            //}
         } else {
-            model.set('selectRecordRecordNumber', 0);
-            model.set('record', null);
+            //model.set('selectRecordRecordNumber', 0);
+            //model.set('record', null);
+            //view.fireEvent('recordselect', null);
         }
         model.set('disablePrev', model.get('selectRecordRecordNumber') <= 1);
         model.set('disableNext', model.get('selectRecordRecordNumber') >= store.getCount());
         model.set('pagerText', model.get('selectRecordRecordNumber') + '/' + store.getCount());
 
-        this.getView().fireEvent('recordselect', record);
+        // this.getView().fireEvent('recordselect', record);
+
         Ext.getApplication().updateWindowTitle();
+        */
 
 
     },
@@ -416,10 +424,14 @@ Ext.define('Tualo.DS.panel.Controller', {
     onListSelectionChange: function (selModel, selected, eOpts) {
         let me = this,
             model = me.getViewModel(),
+            view = me.getView(),
             store = me.getStore(),
             form = this.getView().getComponent('form'),
             record = selModel.getSelection()[0];
+        console.log('onListSelectionChange', store.tablename, selected);
         if (record) {
+            model.set('record', record);
+            model.set('selectRecordRecordNumber', store.indexOf(record) + 1);
             if (!Ext.isEmpty(form)) {
                 form.loadRecord(record);
             }
@@ -427,6 +439,11 @@ Ext.define('Tualo.DS.panel.Controller', {
             model.set('selectRecordRecordNumber', 0);
             model.set('record', null);
         }
+        model.set('disablePrev', model.get('selectRecordRecordNumber') <= 1);
+        model.set('disableNext', model.get('selectRecordRecordNumber') >= store.getCount());
+        model.set('pagerText', model.get('selectRecordRecordNumber') + '/' + store.getCount());
+        view.fireEvent('recordselect', record);
+        // Ext.getApplication().updateWindowTitle();
     },
 
 
@@ -555,7 +572,10 @@ Ext.define('Tualo.DS.panel.Controller', {
             }
 
         });
-        if (sels.length == 0) return;
+        if (sels.length == 0) {
+            console.log('No selection to preserve', me);
+            return;
+        }
         if (Ext.isEmpty(model.get('record'))) return;
 
         if (me.getView().getComponent('list').getSelectionModel().type == "rowmodel") {
@@ -654,6 +674,10 @@ Ext.define('Tualo.DS.panel.Controller', {
 
             console.warn('onBeforeStoreLoad', 'referencedRecord', referencedRecord)
             if ((typeof referencedRecord == 'undefined') || (referencedRecord == null)) return false;
+            if ((typeof referencedRecord.get != 'function')) {
+                console.error('Referenced record does not have a get function', referencedRecord);
+                return false;
+            }
             // solange der übergeordnete Datensatz neu/ungespeichert ist, nichts laden
             if (referencedRecord.phantom === true) return false;
 
@@ -727,6 +751,7 @@ Ext.define('Tualo.DS.panel.Controller', {
     save: function (cb) {
         let model = this.getViewModel(),
             me = this,
+            view = this.getView(),
             store = this.getStore(),
             wasNew = model.get('isNew'),
             keys = model.get('primaryKeys'),
@@ -734,6 +759,11 @@ Ext.define('Tualo.DS.panel.Controller', {
             form = this.getView().getComponent('form'),
             invalidFields = (Ext.isEmpty(form) ? [] : form.query("field{isValid()==false}")),
             ok = true;
+
+        // Check if the beforesave event returns false, if so, abort the save operation
+        if (view.fireEvent('beforesave', model.get('record')) === false) {
+            return;
+        }
 
         try {
             if (!Ext.isEmpty(form)) {
@@ -1062,5 +1092,29 @@ Ext.define('Tualo.DS.panel.Controller', {
                 this.setViewType('form');
             });
         }
+    },
+
+
+    getToolbar: function () {
+        var view = this.getView(),
+            dockedItems = view.getDockedItems(),
+            toolbar = null;
+        if (dockedItems.length > 0) {
+            toolbar = view.down('dstoolbar');
+        }
+        return toolbar;
+    },
+    onFormRegister: function (panel) {
+        var me = this,
+            view = me.getView(),
+            toolbar = me.getToolbar();
+
+        if (typeof panel.setDsPanel == 'function') {
+            // Set the dsPanel for the form panel
+            // add toolbar or other UI elements if needed before setting the dsPanel
+            panel.setDsPanel(view, toolbar);
+        }
+        // Fired by the 'register' event of the form when the form is registered
+        // handle here special logic when the form is registered, extra save ect.
     }
 });
