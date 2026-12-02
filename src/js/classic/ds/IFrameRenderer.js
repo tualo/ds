@@ -85,7 +85,15 @@ Ext.define('Tualo.DS.IFrameRenderer', {
             iconCls: 'fa fa-save',
             handler: function (me) {
               let p = this.up('ds_iframe_renderer_panel');
+              this.setLoading(true);
               p.down('tualoiframe').getEl().dom.querySelector('iframe').contentWindow.save();
+              this.setLoading(false);
+              Ext.toast({
+                html: 'Speichern erfolgreich',
+                title: 'Info',
+                width: 200,
+                align: 't'
+              });
             }
           }
         ]
