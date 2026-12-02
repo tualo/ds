@@ -21,7 +21,7 @@ Ext.define('Tualo.tualo_job.Templates', {
                         type: 'tech_data_template_store'
                     },
                     listeners: {
-                        itemdblclick: 'getNextText'
+                        itemdblclick: 'run'
                     }
                 }
             ]
