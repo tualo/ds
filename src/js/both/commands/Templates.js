@@ -23,7 +23,12 @@ Ext.define('Tualo.tualo_job.Templates', {
                     listeners: {
                         itemdblclick: function (view, record, item, index, e, eOpts) {
                             console.log('itemdblclick', record);
-                            view.up('tualo_job_templates').run();
+
+                            let fn = async function () {
+                                await view.up('tualo_job_templates').run();
+                                Ext.util.History.back();
+                            };
+                            fn();
                         }
                     }
                 }
