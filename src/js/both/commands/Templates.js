@@ -19,6 +19,9 @@ Ext.define('Tualo.tualo_job.Templates', {
                     store: {
                         autoLoad: true,
                         type: 'tech_data_template_store'
+                    },
+                    listeners: {
+                        itemdblclick: 'getNextText'
                     }
                 }
             ]
