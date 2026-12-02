@@ -21,7 +21,10 @@ Ext.define('Tualo.tualo_job.Templates', {
                         type: 'tech_data_template_store'
                     },
                     listeners: {
-                        itemdblclick: 'run'
+                        itemdblclick: function (view, record, item, index, e, eOpts) {
+                            console.log('itemdblclick', record);
+                            view.up('tualo_job_templates').run();
+                        }
                     }
                 }
             ]
