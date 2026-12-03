@@ -15,10 +15,21 @@ Ext.define('Tualo.ds.lazy.DeferedCommand', {
     },
 
     getWindowTitle: function () {
-        return '...'
+        return this.getViewModel().get('currentTitle');
     },
     getWindowIcon: function () {
-        return 'fa-solid fa-gears';
+        return this.getViewModel().get('currentIcon');
+    },
+
+    updateCommandWindowInfo: function (command) {
+        const viewModel = this.getViewModel(),
+            title = typeof command.getWindowTitle === 'function' && command.getWindowTitle(),
+            icon = typeof command.getWindowIcon === 'function' && command.getWindowIcon();
+
+        viewModel.set({
+            currentTitle: title || '...',
+            currentIcon: icon || 'fa-solid fa-gears'
+        });
     },
 
     items: [

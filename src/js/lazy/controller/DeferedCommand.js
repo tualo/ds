@@ -1,6 +1,8 @@
 Ext.define('Tualo.ds.lazy.controller.DeferedCommand', {
     extend: 'Ext.app.ViewController',
     alias: 'controller.lazy_ds_defered_command',
+
+
     boxready: function () {
         let me = this, range = [], record = null, sel = null;
         try {
@@ -33,6 +35,7 @@ Ext.define('Tualo.ds.lazy.controller.DeferedCommand', {
             me.c.loadRecord(record, range, sel);
             me.getView().add(me.c);
             me.getView().setActiveItem(me.c);
+            me.getView().updateCommandWindowInfo(me.c);
             if (typeof me.c.getNextText == 'function') {
 
 
@@ -41,7 +44,8 @@ Ext.define('Tualo.ds.lazy.controller.DeferedCommand', {
             }
         } catch (e) {
             console.log(e);
-            Ext.util.History.back();
+            // Let the dashboard finish adding the panel and its breadcrumb.
+            Ext.defer(() => me.returnToPreviousView(), 1);
         }
     },
     enableNext: function () {
@@ -54,8 +58,14 @@ Ext.define('Tualo.ds.lazy.controller.DeferedCommand', {
         this.getViewModel().set('enableNext', false);
     },
     cancel: function () {
-        console.log('cancel');
+        this.returnToPreviousView();
+    },
+    returnToPreviousView: function () {
+        const view = this.getView();
+        if (!view || view.destroying || view.destroyed) return;
+
         Ext.util.History.back();
+        Ext.getApplication().removeView(view);
     },
     prev: function () {
 
@@ -66,11 +76,14 @@ Ext.define('Tualo.ds.lazy.controller.DeferedCommand', {
         me.getViewModel().set('enableNext', false);
         try {
             await me.c.run(btn);
-            Ext.util.History.back();
         } catch (e) {
+            if (!me.getView()) return;
+
             me.getViewModel().set('enableNext', true);
             Ext.Msg.alert('Fehler', Ext.String.htmlEncode(e.message || String(e)));
+            return;
         }
 
+        me.returnToPreviousView();
     }
 });
