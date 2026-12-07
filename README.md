@@ -44,6 +44,12 @@ Die Fehlerprotokollierung laesst sich ohne Datenbank mit
 `php tests/ReadErrorLoggingTest.php` und
 `php tests/MissingDsxErrorLoggingTest.php` pruefen.
 
+Der DS-Proxy wertet Fehler aus Ajax und Ext.Direct zentral aus. Der Toast
+nennt bei Fremdschluesseln, Duplikaten und fehlenden Pflichtwerten die Ursache
+in Alltagssprache. Sichtbare betroffene Felder werden beim Speichern markiert.
+Technische Meldungen bleiben in der Browserkonsole und erscheinen nicht im
+Toast. Die Client-Regressionstests laufen mit `node --test tests/ProxyReadOrder.test.cjs`.
+
 ## MariaDB und group_concat_max_len
 
 Die Prozedur `dsx_rest_api_get` setzt `group_concat_max_len` auf `173741820`.

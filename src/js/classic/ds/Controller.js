@@ -22,19 +22,6 @@ Ext.define('Tualo.DS.panel.Controller', {
 
 
 
-    onExceptionStore: function (proxy, response, operation, eOpts) {
-        console.error('onExceptionStore', proxy, response, operation, eOpts);
-        if (response.responseJson) {
-            let msg = response.responseJson.msg;
-            if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
-            Ext.toast({
-                html: msg,
-                title: 'Fehler',
-                width: 200,
-                align: 't'
-            });
-        }
-    },
     toolbarBoxReady: function (toolbar) {
         let me = this;
         if (Ext.getApplication().getRequiredLoaded() === false) {
@@ -707,47 +694,6 @@ Ext.define('Tualo.DS.panel.Controller', {
     },
 
 
-    handleExceptions: function (exceptions) {
-        console.error('handleExceptions', exceptions);
-        for (let i = 0; i < exceptions.length; i++) {
-            let status = exceptions[i].error.response.status,
-                statusText = exceptions[i].error.response.statusText;
-            if (statusText == "") {
-                switch (status) {
-                    case 400:
-                        console.error('Bad Request');
-                        statusText = 'Bad Request';
-                        break;
-                    case 401:
-                        console.error('Unauthorized');
-                        statusText = 'Unauthorized';
-                        break;
-                    case 403:
-                        console.error('Forbidden');
-                        statusText = 'Forbidden';
-                        break;
-                    case 404:
-                        console.error('Not Found');
-                        statusText = 'Not Found';
-                        break;
-                    case 500:
-                        console.error('Internal Server Error');
-                        statusText = 'Internal Server Error';
-                        break;
-                    default:
-                        console.error('Unhandled status', exceptions[i].error.response.status);
-                }
-            }
-            Ext.toast({
-                html: statusText,
-                title: 'Fehler',
-                align: 't',
-                iconCls: 'fa fa-warning'
-            });
-        }
-    },
-
-
     save: function (cb) {
         let model = this.getViewModel(),
             me = this,
@@ -804,55 +750,10 @@ Ext.define('Tualo.DS.panel.Controller', {
             });
 
 
-            store.on({
-                proxyerror: { fn: this.onProxyError, scope: this, single: true }
-            });
             store.sync({
                 scope: this,
-                failure: function (batch, options) {
-                    if (Ext.getApplication().getDebug() === true) console.error('save failure', arguments);
-                    console.error('save failure', arguments);
-
-                    if (batch.exception) {
-                        me.handleExceptions(batch.exceptions);
-                    } else {
-                        let statusText = 'Unknown Error';
-                        if (batch.operations && batch.operations[0] && batch.operations[0]._response) {
-                            statusText = batch.operations[0]._response.statusText || statusText;
-                        }
-                        Ext.toast({
-                            html: statusText,
-                            title: 'Fehler',
-                            width: 200,
-                            align: 't'
-                        });
-                    }
-                    try {
-                        let response = batch.operations[0]._response;
-                        if (response.responseJson) {
-                            let msg = response.responseJson.msg;
-                            if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
-                            Ext.toast({
-                                html: msg,
-                                title: 'Fehler',
-                                width: 200,
-                                align: 't'
-                            });
-                        }
-                    } catch (e) {
-                        console.error('Error processing failure response', e);
-                    } finally {
-                        /*
-                        let msg = response.responseJson.msg;
-                        if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
-                        Ext.toast({
-                            html: msg,
-                            title: 'Fehler',
-                            width: 200,
-                            align: 't'
-                        });
-                        */
-                    }
+                dsErrorForm: form,
+                failure: function () {
                     model.set('saving', false);
                 },
 
@@ -959,18 +860,12 @@ Ext.define('Tualo.DS.panel.Controller', {
     forcedSave: function (cb) {
         let model = this.getViewModel(),
             store = this.getStore();
-        store.on({
-            proxyerror: { fn: this.onProxyError, scope: this, single: true }
-        });
         console.log('forcedSave', arguments)
         store.sync({
             scope: this,
+            dsErrorForm: this.getView().getComponent('form'),
             callback: function () {
                 console.log('forcedSave', 'callback', arguments)
-                model.set('saving', false);
-            },
-            failure: function () {
-                console.log('forcedSave', 'failure', arguments)
                 model.set('saving', false);
             },
             success: function (c, o) {
@@ -1016,50 +911,6 @@ Ext.define('Tualo.DS.panel.Controller', {
     },
 
 
-    onProxyError: function (response) {
-        let form = this.getView().getComponent('form'),
-            showToast = true;
-        if (response.responseJson) {
-            if (response.responseJson.msg.indexOf('foreign key constraint fails ')) {
-                m = response.responseJson.msg.match(/FOREIGN\sKEY\s\((.*?)\)/)
-                if (m && m[1]) {
-
-                    let l = m[1].split('`,`');
-                    l.forEach(function (fld) {
-                        fld = fld.replace(/\`/g, '');
-                        let el = form.down('[name=' + fld + ']');
-                        if (Ext.isEmpty(el)) return;
-                        el.addCls('label-shake');
-                        Ext.defer(() => { el.removeCls('label-shake') }, 1000);
-
-                        Ext.toast('Für ' + el.config.placeholder + ' muss ein gültiger Wert angegeben werden');
-                        showToast = false;
-                    })
-                }
-                m = response.responseJson.msg.match(/Column\s\'(.*?)\'(.*)/);
-                if (m && m[1]) {
-
-                    let l = m[1].split('`,`');
-                    l.forEach(function (fld) {
-                        fld = fld.replace(/\`/g, '');
-                        let el = form.down('[name=' + fld + ']');
-                        if (Ext.isEmpty(el)) return;
-                        el.addCls('label-shake');
-                        Ext.defer(() => { el.removeCls('label-shake') }, 1000);
-                        Ext.toast('Für ' + el.config.placeholder + ' muss ein gültiger Wert angegeben werden');
-                        showToast = false;
-                    })
-                }
-
-                m = response.responseJson.msg.match(/Duplicate\sentry/)
-                if (m) {
-                    Ext.toast('Es gibt bereits einen solchen Eintrag');
-                    showToast = false;
-                }
-            }
-            if (showToast) Ext.toast(response.responseJson.msg);
-        }
-    },
 
     saveSubStores: function () {
         var model = this.getViewModel();

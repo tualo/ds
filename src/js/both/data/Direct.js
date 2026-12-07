@@ -115,13 +115,14 @@ Ext.define('Tualo.DataSets.proxy.Direct', {
 
         args.push(function (result, event) {
             var success = !!(event && event.status) && !!result && result.success !== false,
-                payload = result || {
+                payload = success ? result : {
+                    ...result,
                     success: false,
-                    msg: (event && event.message) || 'Ext.Direct exception'
+                    msg: (result && result.msg) || (event && event.message) || 'Ext.Direct exception'
                 },
                 response = {
                     request: request,
-                    status: success ? 200 : 500,
+                    status: success ? 200 : (event && event.xhr ? event.xhr.status : 500),
                     statusText: success
                         ? 'OK'
                         : ((event && event.message) || (result && result.msg) || 'Ext.Direct exception'),

@@ -5,17 +5,6 @@ Ext.define('Tualo.cmp.cmp_ds.controller.DS', {
     alias: 'controller.cmp_ds_dsview_controller',
 
     onStoreProxyExecption: function (proxy, response, operation, eOpts) {
-        console.log('exception', proxy, response, operation, eOpts);
-        if (response.responseJson) {
-            let msg = response.responseJson.msg;
-            if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
-            Ext.toast({
-                html: msg,
-                title: 'Fehler',
-                width: 200,
-                align: 't'
-            });
-        }
         this.fireEvent('proxyerror', response);
     },
 

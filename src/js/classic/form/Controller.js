@@ -68,11 +68,9 @@ Ext.define('Tualo.DataSets.form.Controller', {
         store.findRecord('__id', record.data.__id).set(values);
 
         if (record){
-            record.store.on({
-                proxyerror:{fn: this.onProxyError, scope: this, single: true}
-            });
             record.store.save({
                 scope: this,
+                dsErrorForm: form,
                 success: this.onSaveSuccess,
                 failure: this.onSaveFailure
             });
@@ -89,36 +87,7 @@ Ext.define('Tualo.DataSets.form.Controller', {
 
     },
     onSaveFailure: function(){
-    },
-    onProxyError: function(response){
-        let model = this.getViewModel(),
-            form = this.getView(),
-            showToast = true;
-        if (response.responseJson){
-            if (response.responseJson.msg.indexOf('foreign key constraint fails ')){
-                m = response.responseJson.msg.match(/FOREIGN\sKEY\s\((.*?)\)/)
-                if (m && m[1]){
-                    
-                    let l =  m[1].split('`,`');
-                    l.forEach(function(fld){
-                        fld = fld.replace(/\`/g,'');
-                        let el = form.down('[name='+fld+']');
-                        el.addCls('panel-shake');
-                        //el.labelElement.addCls('label-shake');
-                        
-                        Ext.defer(()=>{  el.removeCls('panel-shake') }, 1000 );
-                        Ext.toast('Für '+el.config.placeholder+' muss ein gültiger Wert angegeben werden',2000);
-                        showToast = false;
-                    })
-                }
-                m = response.responseJson.msg.match(/Duplicate\sentry/)
-                if (m){
-                    Ext.toast('Es gibt bereits einen solchen Eintrag');
-                    showToast = false;
-                }
-            }
-            if (showToast) Ext.toast(response.responseJson.msg);
-        }
+        const form = this.getView();
         form.queryBy(function(component) { return !!component.isFormField; }).forEach(function(formField) { form.getController().onFormFieldLabelClass(formField); })
 
     }
