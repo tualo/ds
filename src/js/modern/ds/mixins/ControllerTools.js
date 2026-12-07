@@ -1,4 +1,5 @@
 Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
+    mixins: ['Tualo.DS.panel.mixins.Reorder'],
     refresh: function () {
         let store = this.getStore();
         store.load();
@@ -115,6 +116,7 @@ Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
             store = this.getStore(),
             list = view.getComponent('list');
 
+        this.assignNextReorderValue(record, store, model.get('reorderfield'));
         record.set('__rownumber', store.getCount() + 1, {
             dirty: false
         });
