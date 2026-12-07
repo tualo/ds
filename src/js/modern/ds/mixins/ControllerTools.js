@@ -1,5 +1,6 @@
 Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
     mixins: ['Tualo.DS.panel.mixins.Reorder'],
+    requires: ['Tualo.DataSets.data.ErrorMessage'],
     refresh: function () {
         let store = this.getStore();
         store.load();
@@ -175,10 +176,9 @@ Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
                     if (jsonData.success) {
                         store.load();
                     } else {
-                        let msg = jsonData.msg;
-                        if (msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
+                        let msg = Tualo.DataSets.data.ErrorMessage.get(jsonData) || "Leider ist ein unbekannter Fehler aufgetreten.";
                         Ext.toast({
-                            html: msg,
+                            html: Ext.String.htmlEncode(msg),
                             title: 'Fehler',
                             width: 200,
                             align: 't'

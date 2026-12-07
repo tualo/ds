@@ -115,17 +115,18 @@ Ext.define('Tualo.DataSets.proxy.Direct', {
 
         args.push(function (result, event) {
             var success = !!(event && event.status) && !!result && result.success !== false,
+                message = Tualo.DataSets.data.ErrorMessage.get(result) || (event && event.message) || 'Ext.Direct exception',
                 payload = success ? result : {
                     ...result,
                     success: false,
-                    msg: (result && result.msg) || (event && event.message) || 'Ext.Direct exception'
+                    msg: message
                 },
                 response = {
                     request: request,
                     status: success ? 200 : (event && event.xhr ? event.xhr.status : 500),
                     statusText: success
                         ? 'OK'
-                        : ((event && event.message) || (result && result.msg) || 'Ext.Direct exception'),
+                        : message,
                     // der JSON-Reader liest aus responseText — muss das Result als String enthalten
                     responseText: Ext.JSON.encode(payload),
                     responseJson: payload

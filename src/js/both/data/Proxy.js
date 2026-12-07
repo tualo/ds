@@ -5,7 +5,8 @@ Ext.define("Tualo.DataSets.proxy.Proxy", {
         'Ext.data.Batch',
         'Ext.data.proxy.Ajax',
         'Ext.data.reader.Json',
-        'Ext.data.writer.Json'
+        'Ext.data.writer.Json',
+        'Tualo.DataSets.data.ErrorMessage'
     ],
 
     constructor: function () {
@@ -107,7 +108,7 @@ Ext.define("Tualo.DataSets.proxy.Proxy", {
     onDatasetException: function (proxy, response, operation) {
         const payload = response.responseJson ||
             (response.responseText && Ext.JSON.decode(response.responseText, true));
-        const message = typeof payload?.msg === 'string' ? payload.msg : '';
+        const message = Tualo.DataSets.data.ErrorMessage.get(payload);
         const action = operation.getAction();
         const text = this.getDatasetErrorText(message, payload?.code, response.status, action,
             this.errorForms.get(operation));
@@ -148,6 +149,7 @@ Ext.define("Tualo.DataSets.proxy.Proxy", {
         }
 
         if (status === 0) return 'Der Server ist nicht erreichbar. Bitte versuchen Sie es erneut.';
+        if (message.trim()) return message;
         if (status === 401) return 'Bitte melden Sie sich erneut an.';
         if (status === 403 || Number(code) === 15403) return 'Sie haben keine Berechtigung für diese Aktion.';
         if (action === 'read') return 'Die Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut.';

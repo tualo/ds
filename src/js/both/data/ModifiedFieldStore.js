@@ -4,7 +4,8 @@ Ext.define("Tualo.DataSets.data.MofifiedFieldStore", {
   requires: [
     'Ext.data.proxy.Ajax',
     'Ext.data.reader.Json',
-    'Ext.data.writer.Json'
+    'Ext.data.writer.Json',
+    'Tualo.DataSets.data.ErrorMessage'
   ],
   getUpdatedRecords: function () {
     let records = this.callParent(arguments);
@@ -35,16 +36,15 @@ Ext.define("Tualo.DataSets.data.MofifiedFieldStore", {
           scope: this,
           exception: function (proxy, response, operation, eOpts) {
             console.log('exception', proxy, response, operation, eOpts);
-            if (response.responseJson) {
-              let msg = response.responseJson.msg;
-              if (!msg) msg = "Leider ist ein unbekannter Fehler aufgetreten.";
-              Ext.toast({
-                html: msg,
-                title: 'Fehler',
-                width: 200,
-                align: 't'
-              });
-            }
+            const payload = response.responseJson ||
+              (response.responseText && Ext.JSON.decode(response.responseText, true));
+            const msg = Tualo.DataSets.data.ErrorMessage.get(payload) || "Leider ist ein unbekannter Fehler aufgetreten.";
+            Ext.toast({
+              html: Ext.String.htmlEncode(msg),
+              title: 'Fehler',
+              width: 200,
+              align: 't'
+            });
             this.fireEvent('proxyerror', response);
           }
         },

@@ -14,7 +14,12 @@ function setup() {
     const window = {};
     const sandbox = {
         Ext: {
-            define: (name, config) => { definitions[name] = config; },
+            define: (name, config) => {
+                definitions[name] = config;
+                if (name === 'Tualo.DataSets.data.ErrorMessage') {
+                    sandbox.Tualo = { DataSets: { data: { ErrorMessage: config.statics } } };
+                }
+            },
             data: { Batch: class { constructor(config) { Object.assign(this, config); } } },
             JSON: {
                 encode: JSON.stringify,
@@ -30,7 +35,7 @@ function setup() {
         console: { error: (...args) => logs.push(args) },
         window
     };
-    for (const file of ['Proxy.js', 'Direct.js']) {
+    for (const file of ['ErrorMessage.js', 'Proxy.js', 'Direct.js']) {
         vm.runInNewContext(readFileSync(path.join(__dirname, '../src/js/both/data', file), 'utf8'), sandbox);
     }
     const proxy = {
@@ -137,6 +142,39 @@ test('Direct uses the exception message when there is no result', () => {
     });
     direct.doRequest.call(proxy, { getBatch: () => null, getAction: () => 'destroy' });
     assert.deepEqual(toasts, ['Der Datensatz kann nicht gelöscht werden, weil andere Datensätze ihn noch verwenden.']);
+});
+
+test('Ajax displays msg and message failures, including HTTP 200 responses', () => {
+    const { respond, toasts, logs } = setup();
+    const operation = { getBatch: () => null, getAction: () => 'update' };
+    respond(operation, true, { status: 200, responseText: JSON.stringify({ success: false, message: 'Nicht erlaubt <hier>' }) });
+    respond(operation, false, { status: 400, responseJson: { success: false, msg: 'Bitte prüfen', message: 'Anderer Text' } });
+    respond(operation, false, { status: 400, responseJson: { success: false, msg: ' ', message: 'Zweite Meldung' } });
+    respond(operation, false, { status: 400, responseJson: { success: false, message: '' } });
+    assert.deepEqual(toasts, [
+        'Nicht erlaubt &lt;hier>',
+        'Bitte prüfen',
+        'Zweite Meldung',
+        'Das Speichern konnte nicht bestätigt werden. Bitte laden Sie die Daten neu und prüfen Sie Ihre Änderungen.'
+    ]);
+    assert.equal(logs[0].at(-1), 'Nicht erlaubt <hier>');
+});
+
+test('Direct preserves the result message instead of the event fallback', () => {
+    const { direct, proxy, toasts } = setup();
+    const request = { getJsonData: () => ({}) };
+    Object.assign(proxy, {
+        directApi: () => ({
+            update(table, data, callback) {
+                callback({ success: false, message: 'Änderung nicht möglich' }, { status: false, message: 'Ext.Direct exception' });
+            }
+        }),
+        directTablename: () => 'customers',
+        buildRequest: () => request,
+        getWriter: () => null
+    });
+    direct.doRequest.call(proxy, { getBatch: () => null, getAction: () => 'update' });
+    assert.deepEqual(toasts, ['Änderung nicht möglich']);
 });
 
 test('missing fields, duplicates and non-JSON failures get understandable feedback', () => {
