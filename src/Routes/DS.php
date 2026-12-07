@@ -13,6 +13,14 @@ use Tualo\Office\DSX\Read\RestApiGet;
 
 class DS extends \Tualo\Office\Basic\RouteWrapper
 {
+    private static function reportWriteError(DSTable $table): void
+    {
+        $code = $table->errorCode();
+        if ($code === 15403) http_response_code(403);
+        App::result('code', $code);
+        App::result('msg', $table->errorMessage());
+    }
+
     public static function readWrittenRows($db, string $tablename, array $result): array
     {
         $written = $result['data'] ?? [];
@@ -206,11 +214,12 @@ class DS extends \Tualo\Office\Basic\RouteWrapper
                         App::result('moreResults', $table->moreResults());
                     }
 
-                    App::result('msg', $table->errorMessage());
+                    self::reportWriteError($table);
                 }
             } catch (\Exception $e) {
                 App::result('success', false);
                 App::result('code', $e->getCode());
+                if ($e->getCode() === 15403) http_response_code(403);
                 App::logger('dstable')->error($e->getMessage(), [
                     'operation' => 'update',
                     'tablename' => $tablename,
@@ -253,11 +262,12 @@ class DS extends \Tualo\Office\Basic\RouteWrapper
                     App::result('success', false);
                     App::result('warnings', $table->warnings());
                     App::result('moreResults', $table->moreResults());
-                    App::result('msg', $table->errorMessage());
+                    self::reportWriteError($table);
                 }
             } catch (\Exception $e) {
                 App::result('success', false);
                 App::result('code', $e->getCode());
+                if ($e->getCode() === 15403) http_response_code(403);
                 App::logger('dstable')->error($e->getMessage(), [
                     'operation' => 'create',
                     'tablename' => $tablename,
@@ -290,11 +300,12 @@ class DS extends \Tualo\Office\Basic\RouteWrapper
                     App::result('success', true);
                 } else {
                     App::result('success', false);
-                    App::result('msg', $table->errorMessage());
+                    self::reportWriteError($table);
                 }
             } catch (\Exception $e) {
                 App::result('success', false);
                 App::result('code', $e->getCode());
+                if ($e->getCode() === 15403) http_response_code(403);
                 App::logger('dstable')->error($e->getMessage(), [
                     'operation' => 'delete',
                     'tablename' => $tablename,
@@ -326,11 +337,12 @@ class DS extends \Tualo\Office\Basic\RouteWrapper
                     App::result('success', true);
                 } else {
                     App::result('success', false);
-                    App::result('msg', $table->errorMessage());
+                    self::reportWriteError($table);
                 }
             } catch (\Exception $e) {
                 App::result('success', false);
                 App::result('code', $e->getCode());
+                if ($e->getCode() === 15403) http_response_code(403);
                 App::logger('dstable')->error($e->getMessage(), [
                     'operation' => 'delete',
                     'tablename' => $tablename,

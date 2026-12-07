@@ -20,6 +20,7 @@ class DSTable
     private bool $isEmpty = true;
     private bool $hasError = false;
     private string $errorMessage = "";
+    private int $errorCode = 0;
     private array $_warnings = [];
     private array $_moreResults = [];
 
@@ -105,11 +106,16 @@ class DSTable
     {
         return $this->errorMessage;
     }
+    public function errorCode(): int
+    {
+        return $this->errorCode;
+    }
 
     private function logError(string $operation, \Throwable $error): void
     {
         $this->hasError = true;
         $this->errorMessage = $error->getMessage();
+        $this->errorCode = (int)$error->getCode();
         ErrorLogger::log($this->db, $operation, $this->tablename, $error);
     }
 
@@ -254,6 +260,7 @@ class DSTable
             if ($readInvoked) {
                 $this->hasError = true;
                 $this->errorMessage = $e->getMessage();
+                $this->errorCode = (int)$e->getCode();
             } else {
                 $this->logError('read', $e);
             }
