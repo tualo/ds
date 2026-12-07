@@ -83,17 +83,26 @@ Ext.define('Tualo.DS.IFrameRenderer', {
             xtype: 'button',
             text: 'Speichern',
             iconCls: 'fa fa-save',
-            handler: function (me) {
+            handler: async function (me) {
               let p = this.up('ds_iframe_renderer_panel');
               this.setLoading(true);
-              p.down('tualoiframe').getEl().dom.querySelector('iframe').contentWindow.save();
+              let result = await p.down('tualoiframe').getEl().dom.querySelector('iframe').contentWindow.save();
               this.setLoading(false);
-              Ext.toast({
-                html: 'Speichern erfolgreich',
-                title: 'Info',
-                width: 200,
-                align: 't'
-              });
+              if (result.success) {
+                Ext.toast({
+                  html: 'Speichern erfolgreich',
+                  title: 'Info',
+                  width: 200,
+                  align: 't'
+                });
+              } else {
+                Ext.toast({
+                  html: 'Speichern fehlgeschlagen: ' + (result.msg || ''),
+                  title: 'Fehler',
+                  width: 200,
+                  align: 't'
+                });
+              }
             }
           }
         ]
