@@ -50,6 +50,28 @@ in Alltagssprache. Sichtbare betroffene Felder werden beim Speichern markiert.
 Technische Meldungen bleiben in der Browserkonsole und erscheinen nicht im
 Toast. Die Client-Regressionstests laufen mit `node --test tests/ProxyReadOrder.test.cjs`.
 
+## Pflichtfeld-Markierung
+
+Generierte Classic-Datenstammformulare kennzeichnen Pflichtfelder mit einem
+Stern. Automatisch markiert werden beschreibbare, nicht generierte NOT-NULL-
+Spalten ohne konfigurierten `ds_column.default_value`; reine Anzeige- und
+`readOnly`-Felder sind ausgenommen. Ein Fremdschluessel allein macht ein
+nullable Feld nicht zum Pflichtfeld.
+
+Die Markierung kann je Feld ueber das JSON in
+`ds_form_field_additional_config.config` mit `"dsRequired": true` oder
+`"dsRequired": false` explizit aktiviert oder deaktiviert werden. Damit lassen
+sich auch fachlich erforderliche nullable Fremdschluessel kennzeichnen. Die
+Einstellung beeinflusst weder `allowBlank` noch die Speicherung. Bestehende
+Formular-Konfigurationen bleiben erhalten. Nach der Installation der SQL-Views
+muessen generierte Formular- und CSS-Assets neu erstellt bzw. geladen werden.
+
+Der SQL-Integrationstest `tests/FormRequiredFieldsIntegrationTest.php`
+benoetigt einen isolierten MariaDB-Testserver, konfiguriert ueber
+`DS_TEST_MYSQL_HOST` und `DS_TEST_MYSQL_PORT`; optional koennen
+`DS_TEST_MYSQL_USER` und `DS_TEST_MYSQL_PASSWORD` gesetzt werden. Der Test
+erstellt und entfernt ein eigenes Testschema.
+
 ## MariaDB und group_concat_max_len
 
 Die Prozedur `dsx_rest_api_get` setzt `group_concat_max_len` auf `173741820`.

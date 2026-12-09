@@ -43,7 +43,23 @@ select `ds_column_form_label`.`table_name`,
     `ds_column_form_label`.`active`,
     `ds_column_form_label`.`position`,
     count(*) c,
-    json_merge(config, 
+    json_merge(
+        if(
+            count(*) = 1 and ds_column_form_label.required_field = 1,
+            json_set(
+                config,
+                '$.afterLabelTextTpl',
+                json_merge(
+                    if(
+                        json_type(json_extract(config, '$.afterLabelTextTpl')) = 'NULL',
+                        json_array(),
+                        ifnull(json_extract(config, '$.afterLabelTextTpl'), json_array())
+                    ),
+                    json_array('<span class="ds-required-marker" title="Pflichtfeld"> *</span>')
+                )
+            ),
+            config
+        ),
         if(
         count(*) = 1,
         JSON_OBJECT(
@@ -89,7 +105,14 @@ select `ds_column_form_label`.`table_name`,
         JSON_OBJECT(
             'fieldLabel',
             group_concat(
-                `ds_column_form_label`.`label`
+                concat(
+                    `ds_column_form_label`.`label`,
+                    if(
+                        `ds_column_form_label`.`required_field` = 1,
+                        ' <span class="ds-required-marker" title="Pflichtfeld">*</span>',
+                        ''
+                    )
+                )
                 ORDER BY `ds_column_form_label`.`position` separator ' | '
             ),
             'xtype',
@@ -157,6 +180,17 @@ from (
             ds_column_form_label.flex,
             ds_column_form_label.active,
             ds_column_form_label.allowempty,
+            case
+                when json_type(json_extract(ds_form_field_additional_config.config, '$.dsRequired')) = 'BOOLEAN'
+                    then json_unquote(json_extract(ds_form_field_additional_config.config, '$.dsRequired')) = 'true'
+                else ds_column.is_nullable = 'NO'
+                    and ds_column.existsreal = 1
+                    and ds_column.writeable = 1
+                    and ifnull(ds_column.is_generated, '') <> 'ALWAYS'
+                    and ifnull(ds_column.default_value, '') = ''
+                    and ifnull(ds_column_form_label.xtype, 'displayfield') <> 'displayfield'
+                    and ifnull(json_unquote(json_extract(ds_form_field_additional_config.config, '$.readOnly')), 'false') <> 'true'
+            end required_field,
             concat(
                 ds_column_form_label.table_name,
                 if(
@@ -168,6 +202,10 @@ from (
                 )
             ) fieldgroup
         from `ds_column_form_label`
+            left join ds_column on (ds_column.table_name, ds_column.column_name) = (
+                ds_column_form_label.table_name,
+                ds_column_form_label.column_name
+            )
             left join ds_form_field_additional_config on (ds_form_field_additional_config.table_name, ds_form_field_additional_config.column_name) = (
                 `ds_column_form_label`.`table_name`,
                 `ds_column_form_label`.`column_name`
