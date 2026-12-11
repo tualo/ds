@@ -24,6 +24,40 @@ class Read extends DSBase
 
     public static function register()
     {
+        Route::add('/ds/(?P<tablename>\w+)/permissions', function ($matches) {
+            $tablename = $matches['tablename'];
+            $db = null;
+            header('Cache-Control: no-store');
+            App::contenttype('application/json');
+            Route::$finished = true;
+            try {
+                self::assertTableScope(self::scope(), $tablename);
+                $db = App::get('session')->getDB();
+                $row = $db->singleRow(
+                    'select coalesce(max(ds_access.`append` = 1), 0) as `append`,
+                            coalesce(max(ds_access.`write` = 1), 0) as `write`,
+                            coalesce(max(ds_access.`delete` = 1), 0) as `delete`
+                     from ds_access
+                     join view_session_groups on ds_access.role = view_session_groups.`group`
+                     where ds_access.table_name = {tablename}',
+                    ['tablename' => $tablename]
+                );
+                if ($row === false) {
+                    throw new \RuntimeException('Datenstammrechte konnten nicht geladen werden.');
+                }
+                App::result('permissions', [
+                    'append' => (int)$row['append'] === 1,
+                    'write' => (int)$row['write'] === 1,
+                    'delete' => (int)$row['delete'] === 1,
+                ]);
+                App::result('success', true);
+            } catch (\Throwable $e) {
+                http_response_code($e->getCode() === 15403 ? 403 : 500);
+                ErrorLogger::log($db, 'permissions', $tablename, $e);
+                App::result('success', false);
+                App::result('msg', 'Datenstammrechte konnten nicht geladen werden.');
+            }
+        }, ['get'], true, [], self::scope());
 
         Route::add('/ds/(?P<tablename>\w+)/read', function ($matches) {
             $startTime = microtime(true);

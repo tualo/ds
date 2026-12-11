@@ -171,6 +171,7 @@ namespace {
     {
         public string $last_sql = '';
         public ?\Throwable $setupFailure = null;
+        public array|false $permissionRow = false;
 
         public function direct(string $sql, array $parameters = []): bool
         {
@@ -187,6 +188,12 @@ namespace {
         public function singleValue(string $sql, array $parameters = [], string $key = ''): int
         {
             return 0;
+        }
+
+        public function singleRow(string $sql, array $parameters): array|false
+        {
+            check($parameters === ['tablename' => 'example'], 'Permission lookup did not use the requested dataset');
+            return $this->permissionRow;
         }
     }
 
@@ -242,6 +249,27 @@ namespace {
     check(ErrorLogger::$records[0]['error']->getCode() === 12, 'DSTable write error context changed');
 
     Read::register();
+    $permissions = Route::$handlers['/ds/(?P<tablename>\w+)/permissions'];
+    $db = new TestDatabase();
+    App::$session = new TestSession($db);
+    App::$testResult = [];
+    $db->permissionRow = ['append' => '1', 'write' => '0', 'delete' => 1];
+    $permissions(['tablename' => 'example']);
+    check(App::$testResult === [
+        'permissions' => ['append' => true, 'write' => false, 'delete' => true],
+        'success' => true,
+    ], 'Permissions response did not contain the effective boolean rights');
+
+    App::$testResult = [];
+    ErrorLogger::$records = [];
+    $db->permissionRow = false;
+    $permissions(['tablename' => 'example']);
+    check(http_response_code() === 500 && App::$testResult['success'] === false && !isset(App::$testResult['permissions']),
+        'A failed rights lookup must not return permissions');
+    check(count(ErrorLogger::$records) === 1 && ErrorLogger::$records[0]['operation'] === 'permissions',
+        'A failed rights lookup was not logged');
+    http_response_code(200);
+
     $handler = Route::$handlers['/ds/(?P<tablename>\w+)/read'];
     $_REQUEST = [];
 

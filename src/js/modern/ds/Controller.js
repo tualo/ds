@@ -3,13 +3,15 @@ Ext.define('Tualo.DS.panel.Controller', {
     extend: 'Ext.app.ViewController',
     alias: 'controller.dspanelcontroller',
     mixins: {
-        util: 'Tualo.DS.panel.mixins.ControllerTools'
+        util: 'Tualo.DS.panel.mixins.ControllerTools',
+        toolbarPermissions: 'Tualo.DS.panel.mixins.ToolbarPermissions'
     },
     constructor: function (config) {
         console.log('MODERN ######################', 'Controller constructor called');
         this.callParent([config]);
     },
     onBoxReady: function (x) {
+        this.loadToolbarPermissions();
         this.initEvents();
         // window[this.getView().xtype]=this;
         this.getViewModel().bind('{isNew}', this.onIsNewChanged, this);

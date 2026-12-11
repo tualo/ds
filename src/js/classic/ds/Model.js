@@ -10,6 +10,11 @@ Ext.define('Tualo.DS.panel.Model', {
         pagerText: '0/0',
         disableNext: false,
         disablePrev: false,
+        canAppend: false,
+        canWrite: false,
+        hideAppend: true,
+        hideDelete: true,
+        hideSave: false,
         loading: false,
         saving: false
     },
@@ -36,6 +41,11 @@ Ext.define('Tualo.DS.panel.Model', {
         },
         disableSave: function (get) {
             return !get('isModified');
+        },
+        hideSaveAction: function (get) {
+            const canAppend = get('canAppend');
+            const canWrite = get('canWrite');
+            return get('hideSave') === true || (get('isNew') ? canAppend : canWrite) !== true;
         },
         disableRefresh: function (get) {
             return get('isModified');

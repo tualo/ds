@@ -2,6 +2,15 @@
 
 Datenstämme, Verwalten von Tabellen und Zugriffsrechten
 
+## Sichtbarkeit der Datenstamm-Toolbar
+
+Die Toolbar lädt die Rechte für den Datenstamm aus der aktuellen Sitzung.
+Ein Recht gilt, wenn mindestens eine Sitzungsgruppe es in `ds_access` erteilt.
+Ohne `delete` bleibt Entfernen verborgen; ohne `append` bleiben Hinzufügen
+und Importieren verborgen. Speichern benötigt bei bestehenden Datensätzen
+`write`, bei neu angefügten Datensätzen `append`. Bis zum erfolgreichen Abruf
+bleiben diese Aktionen verborgen. Die serverseitigen Prüfungen bleiben unverändert.
+
 ## DSX-Abhaengigkeit
 
 Die PHP-Lese- und Schreibwege benoetigen `tualo/dsx` ab Version 1.0.22. Bei Anwendungen

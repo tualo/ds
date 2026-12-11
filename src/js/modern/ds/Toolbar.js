@@ -65,9 +65,10 @@ Ext.define('Tualo.DS.Toolbar', {
             itemId: "save",
             tooltip: "Speichern",
             handler: "save",
+            hidden: true,
             bind: {
                 disabled: "{disableSave}",
-                hidden: "{hideSave}"
+                hidden: "{hideSaveAction}"
             }
         },
         {
@@ -87,6 +88,7 @@ Ext.define('Tualo.DS.Toolbar', {
 
             tooltip: "Hinzufügen",
             handler: "append",
+            hidden: true,
 
             bind: {
                 disabled: "{disableAdd}",
@@ -100,6 +102,7 @@ Ext.define('Tualo.DS.Toolbar', {
             itemId: "minus",
             tooltip: "Entfernen",
             handler: "delete",
+            hidden: true,
             bind: {
                 disabled: "{disableDelete}",
                 hidden: "{hideDelete}"
@@ -113,6 +116,7 @@ Ext.define('Tualo.DS.Toolbar', {
 
             tooltip: "Importieren",
             handler: "upload",
+            hidden: true,
             bind: {
                 hidden: "{hideAppend}"
             }
