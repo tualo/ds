@@ -182,15 +182,17 @@ test('missing fields, duplicates and non-JSON failures get understandable feedba
     const operation = { getBatch: () => null, getAction: () => 'create' };
 
     respond(operation, false, { responseJson: { msg: "Column 'customer_id' cannot be null" } });
+    respond(operation, false, { responseJson: { msg: "Field 'branch_id' doesn't have a default value" } });
     respond(operation, false, { responseJson: { msg: "Duplicate entry 'internal-value'" } });
     respond(operation, false, { status: 0, responseText: '<html>' });
 
     assert.deepEqual(toasts, [
-        'Eine Pflichtangabe fehlt. Bitte prüfen Sie Ihre Eingaben.',
+        'Bitte füllen Sie das Pflichtfeld „customer_id“ aus.',
+        'Bitte füllen Sie das Pflichtfeld „branch_id“ aus.',
         'Es gibt bereits einen Eintrag mit diesen Angaben.',
         'Der Server ist nicht erreichbar. Bitte versuchen Sie es erneut.'
     ]);
-    assert.match(logs[1].at(-1), /internal-value/);
+    assert.match(logs[2].at(-1), /internal-value/);
 });
 
 test('other stores, additive loads and model reads are not superseded', () => {

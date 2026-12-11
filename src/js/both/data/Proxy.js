@@ -143,9 +143,7 @@ Ext.define("Tualo.DataSets.proxy.Proxy", {
             message.match(/\bField '([^']+)' doesn't have a default value\b/i);
         if (required) {
             const labels = this.markDatasetFields(form, [required[1]]);
-            return labels.length
-                ? 'Bitte füllen Sie das Pflichtfeld „' + labels[0] + '“ aus.'
-                : 'Eine Pflichtangabe fehlt. Bitte prüfen Sie Ihre Eingaben.';
+            return 'Bitte füllen Sie das Pflichtfeld „' + (labels[0] ?? required[1]) + '“ aus.';
         }
 
         if (status === 0) return 'Der Server ist nicht erreichbar. Bitte versuchen Sie es erneut.';
