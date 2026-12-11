@@ -29,6 +29,7 @@ select
                 "type", 'hbox',
                 "align", 'stretch'
             ),
+            /*
             "dockedItems", JSON_ARRAY(
                 JSON_OBJECT(
                     "xtype", "component",
@@ -37,6 +38,7 @@ select
                     "html", '<span class="ds-required-marker">*</span> Pflichtfeld'
                 )
             ),
+            */
             "items", 
             JSON_OBJECT(
                 "xtype", "tabpanel",

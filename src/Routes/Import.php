@@ -540,7 +540,6 @@ class Import extends \Tualo\Office\Basic\RouteWrapper
                 App::result('moreResults', $table->moreResults());
                 App::result('tempPath', App::get('tempPath'));
                 App::result('chunk', $chunk);
-
                 //App::result('dataset',$dataset);
                 App::result('success', true);
             } catch (\Exception $e) {
