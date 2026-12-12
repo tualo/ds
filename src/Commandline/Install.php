@@ -16,6 +16,7 @@ class Install extends CommandLineInstallSQL  implements ICommandline
         // 'main_compiler' => 'setup main compiler views ',
         // 'main_dsx' => 'setup main ds procedures ',
         'custom_types' => 'setup custom types ',
+        'install/camelcase' => 'setup toCamelCase',
         'addcommand' => 'load addcommand ',
         'ds_files' => 'add ds files ',
         'install/ds/ds_listroutes' => 'setup ds_listroutes',
