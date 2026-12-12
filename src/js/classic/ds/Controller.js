@@ -15,13 +15,22 @@ Ext.define('Tualo.DS.panel.Controller', {
         // window[this.getView().xtype]=this;
         this.getViewModel().bind('{isNew}', this.onIsNewChanged, this);
         if (this.getView().referencedList === true) {
-            if (!Ext.isEmpty(this.getReferencedRecord())) {
+            const list = this.getView().getComponent('list');
+            if (list.loadListReplacement) {
+                this.listReplacementRecordBinding = this.getReferencedView()?.getViewModel()?.bind(
+                    '{record}', this.onReferencedRecordChange, this
+                );
+            } else if (!Ext.isEmpty(this.getReferencedRecord())) {
                 this.getReferencedView().getViewModel().bind('{record}', this.onReferencedRecordChange, this);
             }
         }
 
     },
 
+    destroy: function () {
+        Ext.destroy(this.listReplacementRecordBinding);
+        this.callParent(arguments);
+    },
 
 
     toolbarBoxReady: function (toolbar) {
@@ -105,6 +114,12 @@ Ext.define('Tualo.DS.panel.Controller', {
         if (Ext.getApplication().getDebug() === true) console.log('onAddCommandClick', view, store, arguments);
     },
     onReferencedRecordChange: function (record) {
+        const list = this.getView().getComponent('list');
+        if (list.loadListReplacement) {
+            list.clearListReplacement();
+            this.getStore().load();
+            return;
+        }
         if (record) {
             if (Ext.getApplication().getDebug() === true) console.log('referenced record changed', this.$className, record);
             console.warn('onReferencedRecordChange', this.$className, record);
@@ -136,6 +151,8 @@ Ext.define('Tualo.DS.panel.Controller', {
                 tab.setDisabled(isNew === true);
                 try {
                     if (isNew === true) {
+                        const list = tab.getComponent('list');
+                        if (list?.loadListReplacement) list.clearListReplacement();
                         tab.getStore().loadData([]);
                     } else if (wasNew) {
                         tab.getController().onDeferedStoreLoad();
@@ -153,14 +170,14 @@ Ext.define('Tualo.DS.panel.Controller', {
         }
     },
     getReferencedView: function () {
-        let view = this.getView().up().up().up();
+        let view = this.getView().up()?.up()?.up();
         if (Ext.getApplication().getDebug() === true) console.log('getReferencedView', this.getView().referencedList, view);
         return view;
     },
     getReferencedRecord: function () {
         if (
             this.getView().referencedList === true &&
-            (this.getReferencedView().getViewModel())) {
+            (this.getReferencedView()?.getViewModel())) {
             return this.getReferencedView().getViewModel().get('record');
         }
 
@@ -226,13 +243,13 @@ Ext.define('Tualo.DS.panel.Controller', {
 
     filterBy: function (filterBy, cb) {
         let view = this.getView(),
-            store = view.getComponent('list').getStore(),
+            list = view.getComponent('list'),
+            store = list.getStore(),
             storeFilters = store.getFilters(),
-
-            columns = view.getComponent('list').getColumns();
+            columns = list.getColumns();
         filterBy.forEach(function (item) {
 
-            if (item.property == '__id') {
+            if (item.property == '__id' || list.loadListReplacement) {
                 storeFilters.add({
                     property: item.property,
                     operator: item.operator,
@@ -618,36 +635,40 @@ Ext.define('Tualo.DS.panel.Controller', {
         this.getStore().load();
     },
 
-    onBeforeStoreLoad: function (store) {
-        var model = this.getViewModel(),
-            view = this.getView(),
-            referencedRecord = null, // this.getParentRecord()//model.get('referencedRecord'),
-            reference = {},
-            listfilter = this.getStore().getFilters(),
-            listsorters = this.getStore().getSorters(),
-
-
-            filters = [],
-            sorters = [],
-            extraParams = store.getProxy().getExtraParams();
-
-        this.preserveSelectionBeforeLoad();
-        console.log('onBeforeStoreLoad', 'listfilter', listfilter)
-        if (Ext.getApplication().getDebug() === true) {
-            console.log('onBeforeStoreLoad', 'listfilter', listfilter)
-            console.log('onBeforeStoreLoad', 'listsorters', listsorters)
+    getListReference: function (strict) {
+        const record = this.getReferencedRecord();
+        if (!record || record.phantom === true) return null;
+        if (typeof record.get !== 'function') {
+            console.error('Referenced record does not have a get function', record);
+            return null;
         }
+        const prefix = this.getViewModel().get('table_name') + '__';
+        const entries = Object.entries(this.getView().referenced || {}).flatMap(([key, mapping]) => {
+            const field = typeof mapping === 'string' ? mapping : mapping?.v;
+            if (!strict && typeof field !== 'string') return [];
+            return [[key.startsWith(prefix) ? key.slice(prefix.length) : key,
+                typeof field === 'string' ? record.get(field) : undefined]];
+        });
+        if (strict && new Set(entries.map(([key]) => key)).size !== entries.length) return {};
+        return Object.fromEntries(entries);
+    },
+
+    onBeforeStoreLoad: function (store) {
+        const view = this.getView(),
+            list = view.getComponent('list'),
+            replacement = typeof list.loadListReplacement === 'function',
+            filters = [];
+
         if (view.isVisible(true) == false) {
+            if (replacement) list.clearListReplacement();
             view.un('show', this.onDeferedStoreLoad,);
             view.on({ show: { fn: this.onDeferedStoreLoad, scope: this, single: true } });
 
             return false;
         }
 
-        listsorters.each(function (item) {
-            sorters.push(item.getConfig());
-        });
-        listfilter.each(function (item) {
+        if (!replacement) this.preserveSelectionBeforeLoad();
+        store.getFilters().each(function (item) {
             let c = item.getConfig();
             try {
                 if (c.value instanceof Date) {
@@ -657,37 +678,21 @@ Ext.define('Tualo.DS.panel.Controller', {
             } catch (e) { }
             filters.push(c);
         });
-        if (Ext.isEmpty(extraParams)) { extraParams = {}; };
-        if (view.referencedList === true) {
-            referencedRecord = this.getReferencedRecord();
 
-            console.warn('onBeforeStoreLoad', 'referencedRecord', referencedRecord)
-            if ((typeof referencedRecord == 'undefined') || (referencedRecord == null)) return false;
-            if ((typeof referencedRecord.get != 'function')) {
-                console.error('Referenced record does not have a get function', referencedRecord);
-                return false;
-            }
-            // solange der übergeordnete Datensatz neu/ungespeichert ist, nichts laden
-            if (referencedRecord.phantom === true) return false;
-
-            if (!Ext.isEmpty(referencedRecord)) {
-                for (var ref in view.referenced) {
-                    if (ref.indexOf(model.get('table_name') + '__') == 0) {
-                        ref = ref.replace(model.get('table_name') + '__', '');
-                    }
-                    if (typeof view.referenced[ref] == 'string')
-                        reference[ref] = referencedRecord.get(view.referenced[ref]);
-                    if (typeof view.referenced[ref] == 'object') {
-                        if (typeof view.referenced[ref].v == 'string')
-                            reference[ref] = referencedRecord.get(view.referenced[ref].v);
-                    }
-                }
-            } else {
-                return false;
-            }
+        const extraParams = store.getProxy().getExtraParams() || {};
+        const referencedList = view.referencedList === true;
+        const reference = referencedList ? this.getListReference(replacement) : null;
+        if (replacement) {
+            list.loadListReplacement({ referencedList, reference, filters, extraParams });
+            return false;
+        }
+        if (referencedList) {
+            if (!reference) return false;
             extraParams.reference = Ext.JSON.encode(reference);
         }
 
+        const sorters = [];
+        store.getSorters().each(item => sorters.push(item.getConfig()));
         extraParams.filter = Ext.JSON.encode(filters);
         extraParams.sort = Ext.JSON.encode(sorters);
         store.getProxy().setExtraParams(extraParams);

@@ -146,7 +146,7 @@ Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
             this.setViewType('form');
         }
         list.setSelection(record);
-        list.getView().focusRow(record);
+        if (!list.loadListReplacement) list.getView().focusRow(record);
         model.set('lastSelectRecordRecordNumber', model.get('selectRecordRecordNumber'));
         model.set('isNew', true);
 
