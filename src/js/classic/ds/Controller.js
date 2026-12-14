@@ -683,7 +683,10 @@ Ext.define('Tualo.DS.panel.Controller', {
         const referencedList = view.referencedList === true;
         const reference = referencedList ? this.getListReference(replacement) : null;
         if (replacement) {
-            list.loadListReplacement({ referencedList, reference, filters, extraParams });
+            list.loadListReplacement({
+                referencedList, reference, filters, extraParams,
+                register: panel => this.onFormRegister(panel)
+            });
             return false;
         }
         if (referencedList) {
@@ -702,9 +705,11 @@ Ext.define('Tualo.DS.panel.Controller', {
 
 
     save: function (cb) {
-        let model = this.getViewModel(),
-            me = this,
-            view = this.getView(),
+        const model = this.getViewModel(),
+            view = this.getView();
+        if (view.fireEvent('beforesave', model.get('record')) === false) return;
+
+        let me = this,
             store = this.getStore(),
             wasNew = model.get('isNew'),
             keys = model.get('primaryKeys'),
@@ -712,11 +717,6 @@ Ext.define('Tualo.DS.panel.Controller', {
             form = this.getView().getComponent('form'),
             invalidFields = (Ext.isEmpty(form) ? [] : form.query("field{isValid()==false}")),
             ok = true;
-
-        // Check if the beforesave event returns false, if so, abort the save operation
-        if (view.fireEvent('beforesave', model.get('record')) === false) {
-            return;
-        }
 
         try {
             if (!Ext.isEmpty(form)) {
@@ -954,13 +954,7 @@ Ext.define('Tualo.DS.panel.Controller', {
 
 
     getToolbar: function () {
-        var view = this.getView(),
-            dockedItems = view.getDockedItems(),
-            toolbar = null;
-        if (dockedItems.length > 0) {
-            toolbar = view.down('dstoolbar');
-        }
-        return toolbar;
+        return this.getView().getDockedItems('dstoolbar')[0] || null;
     },
     onFormRegister: function (panel) {
         var me = this,

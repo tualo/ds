@@ -70,7 +70,7 @@ Ext.define('Tualo.DS.Toolbar', {
             handler: "save",
             hidden: true,
             bind: {
-                disabled: "{disableSave}",
+                disabled: "{disableSaveAction}",
                 hidden: "{hideSaveAction}"
             }
         },
@@ -133,7 +133,8 @@ Ext.define('Tualo.DS.Toolbar', {
             tooltip: "Exportieren",
             handler: "export",
             bind: {
-                hidden: "{hideExport}"
+                hidden: "{hideExportAction}",
+                disabled: "{disableExportAction}"
             }
 
         }

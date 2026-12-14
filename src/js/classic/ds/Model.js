@@ -15,6 +15,8 @@ Ext.define('Tualo.DS.panel.Model', {
         hideAppend: true,
         hideDelete: true,
         hideSave: false,
+        hideExport: false,
+        embeddedToolbarActions: null,
         loading: false,
         saving: false
     },
@@ -43,9 +45,23 @@ Ext.define('Tualo.DS.panel.Model', {
             return !get('isModified');
         },
         hideSaveAction: function (get) {
+            const embedded = get('embeddedToolbarActions');
+            if (embedded?.save != null) return embedded.save === 'hidden';
             const canAppend = get('canAppend');
             const canWrite = get('canWrite');
             return get('hideSave') === true || (get('isNew') ? canAppend : canWrite) !== true;
+        },
+        disableSaveAction: function (get) {
+            const embedded = get('embeddedToolbarActions');
+            return embedded?.save != null ? embedded.save !== 'ready' : get('disableSave');
+        },
+        hideExportAction: function (get) {
+            const embedded = get('embeddedToolbarActions');
+            return embedded?.export != null ? embedded.export === 'hidden' : !!get('hideExport');
+        },
+        disableExportAction: function (get) {
+            const embedded = get('embeddedToolbarActions');
+            return embedded?.export != null && embedded.export !== 'ready';
         },
         disableRefresh: function (get) {
             return get('isModified');

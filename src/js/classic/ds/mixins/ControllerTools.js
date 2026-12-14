@@ -265,8 +265,10 @@ Ext.define('Tualo.DS.panel.mixins.ControllerTools', {
     },
 
     export: function () {
-        var view = this.getView(),
-            store = this.getStore(),
+        const view = this.getView();
+        if (view.fireEvent('beforeexport', view) === false) return;
+
+        var store = this.getStore(),
             tablename = this.getViewModel().get('table_name'),
             referencedRecord = null, // this.getParentRecord()//model.get('referencedRecord'),
             reference = {},
