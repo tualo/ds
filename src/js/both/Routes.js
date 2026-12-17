@@ -28,7 +28,7 @@ Ext.define('Tualo.routes.DS', {
             }
         }
     },
-    url: 'ds/:{table}(\/:{fieldName}\/:{fieldValue})',
+    url: 'ds/:{table}(\/:{fieldName}\/:{fieldValue})(\/:{viewType})',
     handler: {
         action: function (values) {
             console.log('ds route', 'action', values);
@@ -57,7 +57,21 @@ Ext.define('Tualo.routes.DS', {
                 }
 
                 if ((component) && (typeof values.fieldValue != 'undefined')) {
-                    component.filterField(values.fieldName, decodeURIComponent(values.fieldValue));
+                    const value = decodeURIComponent(values.fieldValue);
+                    if (values.viewType === 'list') {
+                        const controller = component.getController();
+                        const store = controller.getStore();
+                        controller.setViewType('list');
+                        store.addFilter({
+                            id: 'ds-route-filter',
+                            property: values.fieldName,
+                            operator: '=',
+                            value: value
+                        }, true);
+                        store.loadPage(1);
+                    } else {
+                        component.filterField(values.fieldName, value);
+                    }
                 }
             }
             fnx();

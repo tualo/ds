@@ -16,6 +16,7 @@ Ext.define('Tualo.DS.IFrameRenderer', {
     template: true,
     viewtype: true
   },
+  // ToDo, ds Toolbar anbinden
   tools: [
     {
       xtype: "glyphtool",
