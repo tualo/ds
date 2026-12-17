@@ -81,6 +81,7 @@ class Read extends DSBase
                     App::setDatabaseRequestParameter($request['reference']);
                 }
 
+
                 $sql = "select count(*) c from ds where table_name = 'ds_ftsearch_" . $tablename . "'";
                 $count = (int)$db->singleValue($sql, [], 'c');
                 if (!isset($request['fulltext'])) {

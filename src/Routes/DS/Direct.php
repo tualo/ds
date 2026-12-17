@@ -211,6 +211,10 @@ class Direct extends DSBase
             'request_options' => json_encode($input['request_options'])
         ]);
 
+        if (isset($input['reference'])) {
+            App::setDatabaseRequestParameter($input['reference']);
+        }
+
         if (isset($input['filter_by_search']) && ($input['filter_by_search'] == 1) && !isset($input['fulltext'])) {
             $sql = "select count(*) c from ds where table_name = 'ds_ftsearch_" . $tablename . "'";
             $count = $db->singleValue($sql, [], 'c');
