@@ -215,6 +215,10 @@ Ext.define('Tualo.DS.panel.Controller', {
         store.on('write', this.onSyncStore, this);
         store.on('load', this.onStoreLoad, this);
 
+        this.getView().query('> cmp_ds_pdfrendererpanel').forEach(function (renderer) {
+            renderer.getController().bindDatasetStore(store);
+        });
+
         list.on('selectionchange', c.onListSelectionChange, this);
         list.on('select', c.onListSelect, this);
 
