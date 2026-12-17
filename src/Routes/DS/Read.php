@@ -78,7 +78,9 @@ class Read extends DSBase
                 $db->direct('set @request_options = {request_options};', ['request_options' => json_encode($request['request_options'])]);
 
                 if (isset($request['reference'])) {
-                    App::setDatabaseRequestParameter($request['reference']);
+                    if (is_string($request['reference'])) {
+                        App::setDatabaseRequestParameter(json_decode($request['reference'], true));
+                    }
                 }
 
 

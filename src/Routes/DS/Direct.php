@@ -212,7 +212,9 @@ class Direct extends DSBase
         ]);
 
         if (isset($input['reference'])) {
-            App::setDatabaseRequestParameter($input['reference']);
+            if (is_string($input['reference'])) {
+                App::setDatabaseRequestParameter(json_decode($input['reference'], true));
+            }
         }
 
         if (isset($input['filter_by_search']) && ($input['filter_by_search'] == 1) && !isset($input['fulltext'])) {
