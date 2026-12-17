@@ -198,7 +198,7 @@ class DS extends \Tualo\Office\Basic\RouteWrapper
                     }
                     App::result('warnings', $table->warnings());
                     App::result('moreResults', $table->moreResults());
-                    // App::deferredTrigger();
+                    App::deferredTrigger();
                     // if (isset($result['data'])) App::result('data', $table->prepareRecords($result['data']));
                     App::result('success', true);
                     App::result('result', $result);
