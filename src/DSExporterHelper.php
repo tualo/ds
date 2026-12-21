@@ -369,6 +369,12 @@ class DSExporterHelper
                     $ivalue = $zeile[$key];
 
                     if ($value['data_type'] == 'decimal') {
+                        if (is_string($ivalue) && preg_match('/\A[+-]?(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+),[0-9]+\z/', trim($ivalue))) {
+                            $ivalue = str_replace(['.', ','], ['', '.'], trim($ivalue));
+                        }
+                        if (!is_numeric($ivalue)) {
+                            throw new \RuntimeException('Ungültiger Dezimalwert im CSV-Export: ' . $tablename . '.' . $key);
+                        }
                         $ivalue = number_format($ivalue, 2, ',', '.');
                     }
                     if ($encoding != 'utf-8') {
