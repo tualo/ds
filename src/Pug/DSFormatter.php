@@ -40,7 +40,7 @@ class DSFormatter implements IPUGFunction
         }
 
         $map = $db->directMap(
-            'select     `' . $renderer['displayfield'] . '` from `' . $renderer['table_name'] . '` limit 100',
+            'select     `' . $renderer['idfield'] . '`, `' . $renderer['displayfield'] . '`  from `' . $renderer['table_name'] . '` limit 100',
             [],
             $renderer['idfield'],
             $renderer['displayfield']
