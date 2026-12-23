@@ -4,6 +4,7 @@ namespace Tualo\Office\DS\Pug;
 
 use Tualo\Office\PUG\IPUGFunction;
 use Tualo\Office\Basic\TualoApplication as App;
+use Tualo\Office\DS\DSTable;
 
 
 class DSFormatter implements IPUGFunction
@@ -37,16 +38,18 @@ class DSFormatter implements IPUGFunction
         array_shift($parts); // remove the prefix
         // Query the database for the renderer matching the xtype
         $renderer = $db->singleRow('select table_name,idfield,displayfield from view_ds_renderer where renderername = {name}', ['name' => 'ds_' . implode('_', $parts)]);
-        if (!$renderer) {
+
+
+
+        if (empty($renderer)) {
             return $xtype . '.renderer.' . implode('_', $parts);
         }
 
-        $map = $db->directMap(
-            'select     `' . $renderer['idfield'] . '`, `' . $renderer['displayfield'] . '`  from `' . $renderer['table_name'] . '` limit 100',
-            [],
-            $renderer['idfield'],
-            $renderer['displayfield']
-        );
+
+
+
+        $map = new DSTable($db, $renderer['table_name'])->get($renderer['idfield'], $renderer['displayfield']);
+
 
         if (!isset(self::$valueMap[$xtype])) {
             self::$valueMap[$xtype] = $map;
