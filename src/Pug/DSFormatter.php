@@ -32,7 +32,9 @@ class DSFormatter implements IPUGFunction
         if (count($parts) < 3) {
             return $value;
         }
-        $prefix = array_slice($parts, 0, 1)[0];
+        //$prefix = array_slice($parts, 0, 1)[0];
+        // prefix entfernen
+        array_shift($parts); // remove the prefix
         // Query the database for the renderer matching the xtype
         $renderer = $db->singleRow('select table_name,idfield,displayfield from view_ds_renderer where renderername = "ds_' . implode('_', $parts) . '%"');
         if (!$renderer) {
