@@ -36,7 +36,7 @@ class DSFormatter implements IPUGFunction
         // prefix entfernen
         array_shift($parts); // remove the prefix
         // Query the database for the renderer matching the xtype
-        $renderer = $db->singleRow('select table_name,idfield,displayfield from view_ds_renderer where renderername = "ds_' . implode('_', $parts) . '%"');
+        $renderer = $db->singleRow('select table_name,idfield,displayfield from view_ds_renderer where renderername = {name}', ['name' => 'ds_' . implode('_', $parts)]);
         if (!$renderer) {
             return $xtype . '.renderer.' . implode('_', $parts);
         }
