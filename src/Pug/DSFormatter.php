@@ -13,7 +13,7 @@ class DSFormatter implements IPUGFunction
     public static function register(): array
     {
         return [
-            'pug_name' => 'dsDisplayField',
+            'pug_name' => 'dsDisplayData',
             'function' => DSFormatter::fn(...)
         ];
     }
