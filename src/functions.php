@@ -13,6 +13,7 @@ require_once "Commandline/InstallMain.php";
 require_once "Commandline/InstallPrivacy.php";
 require_once "Commandline/InstallDocsystem.php";
 
+require_once "Pug/DSFormatter.php";
 
 require_once "Routes/DS.php";
 require_once "Routes/DS/Read.php";

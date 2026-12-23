@@ -10,9 +10,10 @@ Ext.define("Tualo.ds.renderer.DS", {
         let me = this;
         this.initConfig(config);
         let o = {},
-            fn = function (val, metaData, record, rowIndex, colIndex, store, view) {
+            fn = function (val, metaData, record, rowIndex, colIndex, store, view, encodeText) {
                 if (typeof me.data === 'object') {
-                    return me.data[val] || val;
+                    let text = me.data[val] || val;
+                    return encodeText ? Ext.String.htmlEncode(String(text)) : text;
                 }
                 if (typeof record === 'undefined') {
                     console.error('record is undefined, dont use it as formatter, use it as renderer');
