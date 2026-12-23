@@ -30,13 +30,13 @@ class DSFormatter implements IPUGFunction
         $db = App::get('session')->getDB();
         $parts = explode('_', $xtype);
         if (count($parts) < 3) {
-            return $xtype;
+            return $xtype . '.' . $value;
         }
         $prefix = array_slice($parts, 0, 1)[0];
         // Query the database for the renderer matching the xtype
         $renderer = $db->singleRow('select table_name,idfield,displayfield from view_ds_renderer where renderername = "ds_' . implode('_', $parts) . '%"');
         if (!$renderer) {
-            return $xtype;
+            return $xtype . '.renderer';
         }
 
         $map = $db->directMap(
