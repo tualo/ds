@@ -47,9 +47,12 @@ class DSFormatter implements IPUGFunction
 
 
 
+        $dstable = new DSTable($db, $renderer['table_name']);
+        $map = $dstable->get($renderer['idfield'], $renderer['displayfield']);
 
-        $map = new DSTable($db, $renderer['table_name'])->get($renderer['idfield'], $renderer['displayfield']);
-
+        if ($dstable->error()) {
+            return $dstable->errorMessage();
+        }
 
         if (!isset(self::$valueMap[$xtype])) {
             self::$valueMap[$xtype] = $map;
